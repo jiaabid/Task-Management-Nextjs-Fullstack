@@ -5,13 +5,13 @@ import { toApiTask } from "../transform";
 
 type Params = { params: { id: string } };
 
-export const dynamic = "force-dynamic";
-export const runtime = "nodejs";
+// export const dynamic = "force-dynamic";
+// export const runtime = "nodejs";
 
-export async function PUT(request: Request, { params }: Params) {
+export async function PUT(request: Request, context: { params: { id: string } }) {
   try {
     const body = (await request.json()) as Partial<Task>;
-
+    const { id } = await context.params;
     const payload = {
       title: body.title?.trim(),
       description:
@@ -21,11 +21,11 @@ export async function PUT(request: Request, { params }: Params) {
       updatedAt: new Date(),
     };
 
-    const existing = await prisma.task.findUnique({ where: { id: params.id } });
+    const existing = await prisma.task.findUnique({ where: { id } });
 
     if (existing) {
       const updated = await prisma.task.update({
-        where: { id: params.id },
+        where: { id },
         data: payload,
       });
       return NextResponse.json(toApiTask(updated));
@@ -33,7 +33,7 @@ export async function PUT(request: Request, { params }: Params) {
 
     const created = await prisma.task.create({
       data: {
-        id: params.id,
+        id: id,
         ...payload,
         title: payload.title ?? "",
         completed: payload.completed ?? false,
@@ -48,12 +48,19 @@ export async function PUT(request: Request, { params }: Params) {
   }
 }
 
-export async function DELETE(_: Request, { params }: Params) {
+export async function DELETE(
+  _request: Request,
+  context: { params: { id: string } }
+) {
+  const { id } = await context.params;
   try {
-    await prisma.task.delete({ where: { id: params.id } });
-    return NextResponse.json({ id: params.id });
-  } catch {
+
+    console.log(`Deleting task with id: ${id}`);
+    await prisma.task.delete({ where: { id } });
+    return NextResponse.json({ id });
+  } catch (err: Error | any) {
+    console.warn(`Error`, err);
     // Treat missing as success to keep sync idempotent
-    return NextResponse.json({ id: params.id }, { status: 200 });
+    return NextResponse.json({ id }, { status: 500, statusText: err?.message || 'Server error' });
   }
 }

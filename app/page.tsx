@@ -176,17 +176,16 @@ export default function Home() {
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-6 py-12">
         <header className="flex flex-col gap-3">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-orange-700">
-            Offline-first workspace
+            Manage it easily.
           </p>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="text-3xl font-semibold text-stone-900 sm:text-4xl">
-                Task Management Playground
+                Task Management App
               </h1>
               <p className="mt-2 max-w-2xl text-base text-stone-600">
                 Create, edit, and complete tasks with optimistic updates,
-                IndexedDB caching, and an offline write queue that syncs when
-                you are back online.
+                offline persistence, and seamless synchronization.
               </p>
             </div>
             <div

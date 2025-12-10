@@ -239,7 +239,13 @@ export class TaskRepository {
     }
 
     try {
-      await this.sendToApi("delete", `/api/tasks/${id}`, { id });
+      // await this.sendToApi("delete", `/api/tasks/${id}`, { id });
+       const response = await fetch(`/api/tasks/${id}`, {
+      method: "DELETE"});
+      console.log('Delete response status:', response.status);
+      if (!response.ok) {
+        throw new Error("Failed to delete task from server.");
+      }
     } catch {
       await this.enqueueOperation({
         id: crypto.randomUUID(),
